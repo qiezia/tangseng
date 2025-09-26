@@ -1,0 +1,50 @@
+@startuml search
+title 搜索流程
+autonumber
+
+box SearchEngineSearch #ccc
+    participant "搜索 rpc 接口" as SearchEngineSearch
+end box
+
+box recallService #abc
+participant "词条回归服务" as recallService
+end box
+
+box redis #abc
+    participant "保存倒排索引的 redis" as redis
+end box
+
+box InvertDB #abc
+participant "保存倒排索引的 boltdb" as InvertDB
+end box
+
+box SearchVector #abc
+participant "向量搜索 rpc 接口" as SearchVector
+end box
+
+box mysql #abc
+participant "存储文档的 mysql" as mysql
+end box
+
+box ranking #abc
+participant "词条权重计算" as ranking
+end box
+
+note left
+搜索和词语联想入口代码: app/search_engine/service/search_engine.go
+end note
+
+=========搜索流程==
+->SearchEngineSearch: 开始搜索流程
+SearchEngineSearch->recallService: 调用 recallService 进行文档召回
+recallService->redis: 对搜索词进行分词，根据分词结果查询倒排索引，获取 docid 列表
+alt 如果 redis 中没有缓存
+    recallService->InvertDB:从 boltdb 中加载对应分词的 docid bitmap
+    recallService->redis: 存储分词的 docid bitmap 到 redis 中，设置过期时间
+end
+recallService->SearchVector: 调用向量搜索 rpc 接口，获取 docid 列表
+recallService->mysql: 根据 docid 列表，批量查询 mysql 获取文档内容
+recallService->ranking: 根据搜索词对召回的文档进行权重计算及降序排序
+recallService->SearchEngineSearch: 返回排序后的文档列表
+
+=========词汇联想流程==

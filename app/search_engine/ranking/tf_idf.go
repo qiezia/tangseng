@@ -74,15 +74,12 @@ func CalculateScoreTFIDF(token string, searchItem []*types.SearchItem) (resp []*
 	}, func(item *types.SearchItem, writer mapreduce.Writer[*types.SearchItem], cancel func(err error)) {
 		if item != nil {
 			for _, word := range words {
-				item.Score = CalculateTFIDF(word, item.Content, contents)
+				item.Score += CalculateTFIDF(word, item.Content, contents)
 			}
 		}
 		writer.Write(item)
 	}, func(pipe <-chan *types.SearchItem, writer mapreduce.Writer[*types.SearchItem], cancel func(err error)) {
 		for values := range pipe {
-			if values != nil {
-				values.Score += values.Score
-			}
 			resp[index] = values
 			index++
 		}

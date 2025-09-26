@@ -1,4 +1,4 @@
-@startuml dlp_install
+@startuml mapreduce
 title mapreduce 流程
 autonumber
 
@@ -31,4 +31,4 @@ note left
 end note
 
 map_goroutine->reduce_goroutine: map_goroutine 向 collect_channel 写入分词后的<word, docid> keyvalue list
-reduce_goroutine->reduce_goroutine: 读取 collect_channel，遍历 keyvalue list，再将 word 的 docid 集合以 bitmap 的方式保存到 InvertedIndex 中，即 <word, bitmap> 形式
+reduce_goroutine->reduce_goroutine: 读取 collect_channel，遍历 keyvalue list\n再将 word 的 docid 集合以 bitmap 的方式保存到 InvertedIndex 中\n即 <word, bitmap> 形式
