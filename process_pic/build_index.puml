@@ -1,0 +1,27 @@
+@startuml build_index
+title 构建索引流程
+autonumber
+
+box web #abc
+participant "web" as web
+end box
+
+box IndexPlatformClient #ccc
+    participant "索引 rpc 客户端" as IndexPlatformClient
+end box
+
+box IndexPlatformSrv #abc
+participant "索引 rpc 服务端" as IndexPlatformSrv
+end box
+
+box mapreduce #ccc
+    participant "mapreduce" as mapreduce
+end box
+
+=========索引构建流程==
+->web: POST /build_index 触发索引构建，传递文件路径
+web->IndexPlatformClient:索引 rpc客户端调用索引 rpc服务端接口
+IndexPlatformClient->IndexPlatformSrv: 调用 build_index 接口
+IndexPlatformSrv->mapreduce: 触发 mapreduce 构建索引任务
+IndexPlatformSrv->IndexPlatformSrv: 存储倒排索引
+IndexPlatformSrv->IndexPlatformSrv: 存储前缀树

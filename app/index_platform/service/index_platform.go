@@ -170,6 +170,14 @@ func (s *IndexPlatformSrv) BuildIndexService(ctx context.Context, req *pb.BuildI
 
 // storeInvertedIndexByHash 分片存储
 func storeInvertedIndexByHash(ctx context.Context, invertedIndex cmap.ConcurrentMap[string, *roaring.Bitmap]) (err error) {
+	/* 存储到 boltdb 中，一次构建的倒排索引都在同一个 db 中
+	结构:
+	{
+		inverted: {
+			word: docIds(bit map)
+		}
+	}
+	*/
 	dir, _ := os.Getwd()
 	outName := fmt.Sprintf("%s/%s.%s", dir, timeutils.GetNowTime(), cconsts.InvertedBucket)
 	invertedDB := storage.NewInvertedDB(outName)
@@ -188,6 +196,7 @@ func storeInvertedIndexByHash(ctx context.Context, invertedIndex cmap.Concurrent
 	}
 	invertedDB.Close()
 
+	// 将倒排索引 boltdb path 存储到 redis list 中
 	err = redis.PushInvertedPath(ctx, redis.InvertedIndexDbPathDayKey, []string{outName})
 	if err != nil {
 		return errors.WithMessage(err, "redis.PushInvertedPath error")
@@ -211,6 +220,14 @@ func storeInvertedIndexByHash(ctx context.Context, invertedIndex cmap.Concurrent
 // storeInvertedIndexByHash 分片存储
 func storeDictTrieByHash(ctx context.Context, dict *trie.Trie) (err error) {
 	// TODO: 抽离一个hash存储的方法
+	/* 存储 trie 树到 boltdb 中
+	结构:
+	{
+		trie_tree: {
+			trie_tree: trie 二进制
+		}
+	}
+	*/
 	dir, _ := os.Getwd()
 	outName := fmt.Sprintf("%s/%s.%s", dir, timeutils.GetNowTime(), cconsts.TrieTreeBucket)
 	trieDB := storage.NewTrieDB(outName)
@@ -220,6 +237,7 @@ func storeDictTrieByHash(ctx context.Context, dict *trie.Trie) (err error) {
 	}
 	_ = trieDB.Close()
 
+	// 将 trie 树 boltdb path 存储到 redis list 中
 	err = redis.PushInvertedPath(ctx, redis.TireTreeDbPathDayKey, []string{outName})
 	if err != nil {
 		return errors.WithMessage(err, "redis.PushInvertedPath error")
