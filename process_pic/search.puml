@@ -1,5 +1,5 @@
 @startuml search
-title 搜索流程
+title ci'h流程
 autonumber
 
 box SearchEngineSearch #ccc
@@ -47,4 +47,3 @@ recallService->mysql: 根据 docid 列表，批量查询 mysql 获取文档内�
 recallService->ranking: 根据搜索词对召回的文档进行权重计算及降序排序
 recallService->SearchEngineSearch: 返回排序后的文档列表
 
-=========词汇联想流程==

@@ -1,0 +1,31 @@
+@startuml search
+title 词条联想流程
+autonumber
+
+box SearchEngineSearch #ccc
+    participant "词条联想 rpc 接口" as SearchEngineSearch
+end box
+
+box recallService #abc
+participant "词条回归服务" as recallService
+end box
+
+box trieDB #abc
+participant "保存 trie 的 boltdb" as trieDB
+end box
+
+box trie #abc
+participant "trie 对象" as trie
+end box
+
+
+note left
+搜索和词语联想入口代码: app/search_engine/service/search_engine.go
+end note
+
+=========词条联想流程==
+->SearchEngineSearch: 开始词条联想流程
+SearchEngineSearch->recallService: 调用 recallService 进行词条联想
+recallService->trieDB: 取出所有 trieDB
+recallService->recallService: 遍历所有 trie，根据前缀匹配获取候选词列表
+recallService->SearchEngineSearch: 返回候选词列表
