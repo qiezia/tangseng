@@ -25,7 +25,7 @@ import (
 	"github.com/CocaineCong/tangseng/types"
 )
 
-// 计算TF值
+// 计算TF值: word 在 doc 中出现的频率 / doc 中的总词数
 func calculateTF(word string, doc string) float64 {
 	words := analyzer.GlobalSega.Cut(doc, true)
 	count := 0
@@ -37,7 +37,7 @@ func calculateTF(word string, doc string) float64 {
 	return float64(count) / float64(len(words))
 }
 
-// 计算IDF值
+// 计算IDF值: log(总文档数 / (包含该词的文档数 + 1))
 func calculateIDF(word string, docs []string) float64 {
 	count := 0
 	for _, doc := range docs {
